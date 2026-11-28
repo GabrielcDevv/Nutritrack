@@ -9,7 +9,7 @@ import { Strategy } from "passport-local";
 
 const db = new pg.Client ({
     user: "postgres",
-    host: "host.docker.internal",
+    host: "127.0.0.1",
     database: "NutriTrack",
     password: "Patoduro1!",
     port: 5432,
@@ -78,6 +78,20 @@ app.get("/cronograma", async (req,res)=>{
     } catch (err){
         console.log(err);
     }
+});
+
+app.get("/receitas", async (req, res)=>{
+
+    const pesquisarReceita = req.body.ingrediente;
+    const response = await fetch("https://api.recipesage.com/compat/v2/discover/searchDiscoverRecipes", {
+        method: "POST",
+    "searchTerm": [pesquisarReceita],
+    "languages": [
+    "pt"
+],
+    });
+    const informações = response.json();
+    res.render("receitas.ejs",{informações:informações});
 });
 
 app.post("/cadastro", async (req, res)=>{
