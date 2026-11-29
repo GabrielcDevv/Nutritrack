@@ -143,6 +143,23 @@ app.post("/", passport.authenticate("local", {
 }));
 
 app.post("/cronograma", async (req,res)=>{
+
+try{
+    const id = req.user.id_usuario;
+    const descricao = req.body.descricao;
+
+    const procurarIdExercicio = await db.query("SELECT id_exercicio FROM exercicios WHERE descricao = $1", [descricao]);
+
+    const idExercicio = procurarIdExercicio.rows[0].id_exercicio;
+
+   const salvar = await db.query("INSERT INTO exercicios_usuario(id_exercicio, id_usuario) VALUES ($1, $2)", [idExercicio, id]);
+
+   res.redirect("/cronograma");
+}  catch(err){
+    console.log(err);
+}
+
+
 });
 
 passport.use(new Strategy({

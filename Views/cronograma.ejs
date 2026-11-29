@@ -15,9 +15,11 @@
             name="campoBusca"
             placeholder="Digite o que procura..."
             required
-  />
-  <button type="submit">Buscar</button>
-            
+         />
+        <button type="submit">Buscar</button>
+    
+        </form> 
+    
   <table border="1">
             <% for (let busca of locals.busca) { %>
                 <tr>
@@ -25,18 +27,19 @@
                 <th> intensidade exercicio </th>
                 </tr> 
                 <tr>
-                <td> <%= busca.descricao %> </td>
+                <td > <%= busca.descricao %> </td>
                 <td> <%= busca.intensidade %> </td>
                 <td> 
-                    <button onclick="salvarNoCronograma">
-                    Salvar no cronograma
-                    </button> 
+                    <form action="/cronograma" method="post">
+                        <input type="hidden" name="descricao" value="<%= busca.descricao %>">
+            
+                        <button type="submit">Salvar no cronograma</button>
+                    </form>
                 </td>
                 </tr>   
             <% } %>
             </table>
 
-</form>
 
      <table border="1">
             <% for (let exercicios of locals.usuarioExercicios) { %>
