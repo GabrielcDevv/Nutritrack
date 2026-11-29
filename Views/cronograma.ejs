@@ -8,12 +8,12 @@
 <body>
     <h1>tanto faz</h1>
       <form action="/cronograma" method="get">
-        <label for="campoBusca">Pesquisar</label>
+        <label for="campoBuscaexercicio">Pesquisar Exercício</label>
          <input
             type="search"
-            id="campoBusca"
-            name="campoBusca"
-            placeholder="Digite o que procura..."
+            id="campoBuscaexercicio"
+            name="campoBuscaexercicio"
+            placeholder="Digite o exercício que procura..."
             required
          />
         <button type="submit">Buscar</button>
@@ -61,6 +61,20 @@
             <%= dia.dia%>
             <% } %>
            </div>
+        </form>
+
+    
+      <form action="/alimentos" method="get">
+        <label for="campoBuscaalimento">Pesquisar Alimento</label>
+         <input
+            type="search"
+            id="campoBuscaalimento"
+            name="campoBuscaalimento"
+            placeholder="Digite o alimento que procura..."
+            required
+         />
+        <button type="submit">Buscar</button>
+    
         </form>
 
 </body>
