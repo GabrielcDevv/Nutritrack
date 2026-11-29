@@ -8,6 +8,17 @@
 <body>
     <h1>tanto faz</h1>
      <table border="1">
+        <form action="/buscar" method="get">
+        <label for="campo-busca">Pesquisar</label>
+         <input
+            type="search"
+            id="campo-busca"
+            name="q"
+            placeholder="Digite o que procura..."
+            required
+  />
+  <button type="submit">Buscar</button>
+</form>
             <% for (let exercicios of locals.usuarioExercicios) { %>
                 <tr>
                 <th> nome exercicio </th>
