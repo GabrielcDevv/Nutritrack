@@ -9,7 +9,7 @@ import { Strategy } from "passport-local";
 
 const db = new pg.Client ({
     user: "postgres",
-    host: "127.0.0.1",
+    host: "host.docker.internal",
     database: "NutriTrack",
     password: "Patoduro1!",
     port: 5432,
@@ -54,11 +54,14 @@ app.get("/cadastro", (req, res)=>{
     res.render("cadastro.ejs");
 });
 
-
 app.get("/cronograma", async (req,res)=>{
 
     try{
     const id = req.user.id_usuario;
+
+    const termo = req.query.campoBusca;
+
+
     const result = await db.query("Select genero, idade, altura_cm, peso_atual FROM usuario WHERE id_usuario = $1", [id]);
     const user = result.rows[0];
 
@@ -69,11 +72,15 @@ app.get("/cronograma", async (req,res)=>{
 
     const diaSemana = await  db.query("SELECT dia FROM dia_semana");
     const resultadoDia = diaSemana.rows;
+
+    const busca = await db.query("SELECT descricao, intensidade FROM exercicios WHERE descricao ILIKE $1",[`%${termo}%`]);
+
     
     res.render("cronograma.ejs", 
         {gastoRepouso: gastoRepouso,
          usuarioExercicios: usuarioMet,
-         resultadoDia: resultadoDia 
+         resultadoDia: resultadoDia,
+         busca: busca.rows
         });
     } catch (err){
         console.log(err);

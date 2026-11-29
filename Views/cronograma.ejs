@@ -7,18 +7,33 @@
 </head>
 <body>
     <h1>tanto faz</h1>
-     <table border="1">
-        <form action="/buscar" method="get">
-        <label for="campo-busca">Pesquisar</label>
+      <form action="/cronograma" method="get">
+        <label for="campoBusca">Pesquisar</label>
          <input
             type="search"
-            id="campo-busca"
-            name="q"
+            id="campoBusca"
+            name="campoBusca"
             placeholder="Digite o que procura..."
             required
   />
   <button type="submit">Buscar</button>
+            
+  <table border="1">
+            <% for (let busca of locals.busca) { %>
+                <tr>
+                <th> nome exercicio </th>
+                <th> intensidade exercicio </th>
+                </tr> 
+                <tr>
+                <td> <%= busca.descricao %> </td>
+                <td> <%= busca.intensidade %> </td>
+                </tr>   
+            <% } %>
+            </table>
+
 </form>
+
+     <table border="1">
             <% for (let exercicios of locals.usuarioExercicios) { %>
                 <tr>
                 <th> nome exercicio </th>
