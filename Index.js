@@ -46,6 +46,23 @@ function calculoCalorico(genero, peso, altura, idade){
     }
 };
 
+function gastoCaloricoMet(metTempo, peso){
+    const result = [];
+    for(let i = 0; i< metTempo.length; i++){
+        const gastoCalorico = (metTempo[i].met - 1) * peso * metTempo[i].tempo_hrs;
+        result.push(gastoCalorico);
+    };
+        return result;
+};
+
+function gastoCaloricoTotal(gastoCaloricoExercicio, gastoRepouso){
+    let gasto = 0;
+    for(let i=0; i< gastoCaloricoExercicio.length; i++){
+        gasto = gasto + gastoCaloricoExercicio[i];
+    }
+    return gastoRepouso + gasto;
+};
+
 app.get("/", (req,res)=>{
     res.render("login.ejs");
 })
@@ -59,28 +76,40 @@ app.get("/cronograma", async (req,res)=>{
     try{
     const id = req.user.id_usuario;
 
-    const termo = req.query.campoBusca;
+    const termo = req.query.campoBuscaExercicio;
+
+    const alimento = req.query.campoBuscaAlimento;
 
 
     const result = await db.query("Select genero, idade, altura_cm, peso_atual FROM usuario WHERE id_usuario = $1", [id]);
     const user = result.rows[0];
 
+    const metTempo = await db.query("SELECT eu.tempo_hrs, e.met FROM exercicios_usuario eu JOIN exercicios e ON eu.id_exercicio = e. id_exercicio WHERE id_usuario =$1", [id]);
+    
+    const gastoCaloricoExercicio = gastoCaloricoMet(metTempo.rows, user.peso_atual);
+
     const gastoRepouso = calculoCalorico(user.genero, user.peso_atual, user.altura_cm, user.idade);
+
+    const gastoTotal = gastoCaloricoTotal(gastoCaloricoExercicio, gastoRepouso);
 
     const usuarioExercicios = await db.query("SELECT descricao, intensidade FROM exercicios as e JOIN exercicios_usuario as eu on e.id_exercicio = eu.id_exercicio WHERE id_usuario = $1", [id]);
     const usuarioMet =  usuarioExercicios.rows;
 
-    const diaSemana = await  db.query("SELECT dia FROM dia_semana");
-    const resultadoDia = diaSemana.rows;
+    const alimentoMostrar = await db.query("SELECT nome_alimento FROM alimentos WHERE nome_alimento ILIKE $1", [`%${alimento}%`]);
+    const resultadoAlimento = alimentoMostrar.rows;
+
+    const alimentoDia = await db.query("SELECT d.id_dia, d.dia, a.nome_alimento FROM dia_semana d LEFT JOIN usuario_alimento_dia_horario uad  ON d.id_dia = uad.id_dia AND uad.id_usuario = $1 LEFT JOIN alimentos a  ON a.id_alimentos = uad.id_alimentos", [id]);
+    const resultadoAlimentoDia = alimentoDia.rows;
 
     const busca = await db.query("SELECT descricao, intensidade FROM exercicios WHERE descricao ILIKE $1",[`%${termo}%`]);
 
     
     res.render("cronograma.ejs", 
-        {gastoRepouso: gastoRepouso,
+        {gastoTotal: gastoTotal,
          usuarioExercicios: usuarioMet,
-         resultadoDia: resultadoDia,
-         busca: busca.rows
+         busca: busca.rows,
+         resultadoAlimento: resultadoAlimento,
+         resultadoAlimentoDia: resultadoAlimentoDia
         });
     } catch (err){
         console.log(err);
@@ -147,12 +176,31 @@ app.post("/cronograma", async (req,res)=>{
 try{
     const id = req.user.id_usuario;
     const descricao = req.body.descricao;
+    const tempo = req.body.tempoAtividade
 
-    const procurarIdExercicio = await db.query("SELECT id_exercicio FROM exercicios WHERE descricao = $1", [descricao]);
+    const nomeAlimento = req.body.nomeAlimento;
+    const diaSemana = req.body.diaSemana;
 
-    const idExercicio = procurarIdExercicio.rows[0].id_exercicio;
 
-   const salvar = await db.query("INSERT INTO exercicios_usuario(id_exercicio, id_usuario) VALUES ($1, $2)", [idExercicio, id]);
+    if(descricao){
+
+        const procurarIdExercicio = await db.query("SELECT id_exercicio FROM exercicios WHERE descricao = $1", [descricao]);
+        const idExercicio = procurarIdExercicio.rows[0].id_exercicio;
+
+         const salvar = await db.query("INSERT INTO exercicios_usuario(id_exercicio, id_usuario, tempo_hrs) VALUES ($1, $2, $3)", [idExercicio, id, tempo]);
+    }
+
+    if(nomeAlimento && diaSemana){
+        const procurarIdAlimento = await db.query("SELECT id_alimentos FROM alimentos WHERE nome_alimento = $1",[nomeAlimento]);
+        const idAlimento = procurarIdAlimento.rows[0].id_alimentos;
+
+        const procurarIdDiaSemana = await db.query("SELECT id_dia FROM dia_semana WHERE dia = $1",[diaSemana]);
+        const idDia = procurarIdDiaSemana.rows[0].id_dia;
+
+
+        const salvar2 = await db.query("INSERT INTO usuario_alimento_dia_horario(id_usuario, id_alimentos, id_dia) VALUES($1, $2, $3)", [id, idAlimento, idDia]);
+    }
+
 
    res.redirect("/cronograma");
 }  catch(err){

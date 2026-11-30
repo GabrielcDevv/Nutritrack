@@ -6,13 +6,16 @@
     <title>Cronograma</title>
 </head>
 <body>
+
+    <h2><%= gastoTotal %> kcal/dia</h2>
+
     <h1>tanto faz</h1>
       <form action="/cronograma" method="get">
-        <label for="campoBuscaexercicio">Pesquisar Exercício</label>
+        <label for="campoBuscaExercicio">Pesquisar Exercício</label>
          <input
             type="search"
-            id="campoBuscaexercicio"
-            name="campoBuscaexercicio"
+            id="campoBuscaExercicio"
+            name="campoBuscaExercicio"
             placeholder="Digite o exercício que procura..."
             required
          />
@@ -25,6 +28,7 @@
                 <tr>
                 <th> nome exercicio </th>
                 <th> intensidade exercicio </th>
+                <th> tempo exercicio e salvar</th>
                 </tr> 
                 <tr>
                 <td > <%= busca.descricao %> </td>
@@ -32,14 +36,17 @@
                 <td> 
                     <form action="/cronograma" method="post">
                         <input type="hidden" name="descricao" value="<%= busca.descricao %>">
-            
+                            <select name="tempoAtividade">
+                                <% for(i = 1; i<=5; i++) {%>
+                                    <option value="<%= i%>"><%= i%></option>
+                                <% } %>
+                            </select>        
                         <button type="submit">Salvar no cronograma</button>
                     </form>
                 </td>
                 </tr>   
             <% } %>
             </table>
-
 
      <table border="1">
             <% for (let exercicios of locals.usuarioExercicios) { %>
@@ -54,28 +61,57 @@
             <% } %>
             </table>
 
-    <h2><%= gastoRepouso %> kcal/dia</h2>
-        <form action="/cronograma" method="POST">
-           <div>
-            <% for (let dia of locals.resultadoDia){ %>
-            <%= dia.dia%>
-            <% } %>
-           </div>
-        </form>
-
-    
-      <form action="/alimentos" method="get">
-        <label for="campoBuscaalimento">Pesquisar Alimento</label>
-         <input
-            type="search"
-            id="campoBuscaalimento"
-            name="campoBuscaalimento"
-            placeholder="Digite o alimento que procura..."
-            required
-         />
+            <form action="/cronograma" method="GET">
+                <label for="campoBuscaAlimento">Pesquisar Alimento</label>
+                    <input
+                        type="search"
+                        id="campoBuscaAlimento"
+                        name="campoBuscaAlimento"
+                        placeholder="Digite o alimento que procura..."
+                        required
+                    />
         <button type="submit">Buscar</button>
     
         </form>
+
+
+           <table border="1">
+                <% for (let resultadoAlimento of locals.resultadoAlimento) { %>
+                    <tr>
+                        <th>nome alimento</th>
+                        <th>escolher dia e salvar</th>
+                    </tr>
+                     <tr>
+                        <td><%= resultadoAlimento.nome_alimento %></td>
+                        <td>
+                <form action="/cronograma" method="post">
+                    <input type="hidden" name="nomeAlimento" value="<%= resultadoAlimento.nome_alimento %>">  
+                    <select name="diaSemana">
+                        <% for (let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
+                            <option value="<%= resultadoAlimentoDia.dia %>"><%= resultadoAlimentoDia.dia %></option>
+                        <% } %>
+                        </select>
+                            <button type="submit">Salvar Alimento</button>
+                </form>
+                        </td>
+                    </tr>
+                <% } %>
+            </table>
+
+
+        <form action="/cronograma" method="GET">
+           <div>
+            <table>
+                <% for(let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
+                    <tr>
+                        <th><%= resultadoAlimentoDia.dia%></th>
+                    </tr>
+                    <tr>
+                        <TD><%= resultadoAlimentoDia.nome_alimento %></TD>
+                    </tr>
+                <% } %>
+            </table>
+
 
 </body>
 </html>
