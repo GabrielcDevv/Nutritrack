@@ -63,6 +63,35 @@ function gastoCaloricoTotal(gastoCaloricoExercicio, gastoRepouso){
     return gastoRepouso + gasto;
 };
 
+function gastoNutriente(gastoTotal){
+    const gastoProteina = (gastoTotal * 0.3) / 4;
+    const gastoLipidieos = (gastoTotal * 0.25) / 9;
+    const gastoCarboidrato = (gastoTotal * 0.45) / 4;
+
+    return {gastoProteina, gastoLipidieos, gastoCarboidrato};
+};
+
+function macroNutrientes(alimentosNutrientes){
+    let proteina = 0;
+    let lipideos = 0;
+    let carboidratos = 0;
+
+
+    for(let i=0; i< alimentosNutrientes.length; i++){
+        if(alimentosNutrientes[i].id_nutriente == 3){
+            proteina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+        } 
+        else if(alimentosNutrientes[i].id_nutriente == 4){
+            lipideos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+        }
+        else if(alimentosNutrientes[i].id_nutriente == 6){
+           carboidratos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+        }
+    };
+
+    return {proteina, lipideos, carboidratos};
+};
+
 app.get("/", (req,res)=>{
     res.render("login.ejs");
 })
@@ -98,18 +127,28 @@ app.get("/cronograma", async (req,res)=>{
     const alimentoMostrar = await db.query("SELECT nome_alimento FROM alimentos WHERE nome_alimento ILIKE $1", [`%${alimento}%`]);
     const resultadoAlimento = alimentoMostrar.rows;
 
-    const alimentoDia = await db.query("SELECT d.id_dia, d.dia, a.nome_alimento FROM dia_semana d LEFT JOIN usuario_alimento_dia_horario uad  ON d.id_dia = uad.id_dia AND uad.id_usuario = $1 LEFT JOIN alimentos a  ON a.id_alimentos = uad.id_alimentos", [id]);
+    const alimentoDia = await db.query("SELECT d.id_dia, d.dia, a.nome_alimento, uad.qtd_alimento FROM dia_semana d LEFT JOIN usuario_alimento_dia_horario uad  ON d.id_dia = uad.id_dia AND uad.id_usuario = $1 LEFT JOIN alimentos a  ON a.id_alimentos = uad.id_alimentos", [id]);
     const resultadoAlimentoDia = alimentoDia.rows;
 
     const busca = await db.query("SELECT descricao, intensidade FROM exercicios WHERE descricao ILIKE $1",[`%${termo}%`]);
 
-    
+    const alimentosNutrientes = await db.query("SELECT uad.qtd_alimento, an.nutriente_100g, an.id_nutriente, ds.dia FROM usuario_alimento_dia_horario uad JOIN alimento_nutriente an ON uad.id_alimentos = an.id_alimentos JOIN dia_semana ds ON uad.id_dia = ds.id_dia WHERE uad.id_usuario = $1 ORDER BY an.id_nutriente ASC",[id]);
+
+    const macro = macroNutrientes(alimentosNutrientes.rows);
+
+    const necessidadeDiaria = gastoNutriente(gastoTotal);
+
+    console.log(macro.proteina);
+    console.log(macro.lipideos);
+    console.log(macro.carboidratos);
+   
     res.render("cronograma.ejs", 
         {gastoTotal: gastoTotal,
          usuarioExercicios: usuarioMet,
          busca: busca.rows,
          resultadoAlimento: resultadoAlimento,
-         resultadoAlimentoDia: resultadoAlimentoDia
+         resultadoAlimentoDia: resultadoAlimentoDia,
+         necessidadeDiaria:necessidadeDiaria
         });
     } catch (err){
         console.log(err);
@@ -180,6 +219,7 @@ try{
 
     const nomeAlimento = req.body.nomeAlimento;
     const diaSemana = req.body.diaSemana;
+    const qtdAlimento = req.body.qtdAlimento;
 
 
     if(descricao){
@@ -198,7 +238,7 @@ try{
         const idDia = procurarIdDiaSemana.rows[0].id_dia;
 
 
-        const salvar2 = await db.query("INSERT INTO usuario_alimento_dia_horario(id_usuario, id_alimentos, id_dia) VALUES($1, $2, $3)", [id, idAlimento, idDia]);
+        const salvar2 = await db.query("INSERT INTO usuario_alimento_dia_horario(id_usuario, id_alimentos, id_dia, qtd_alimento) VALUES($1, $2, $3, $4)", [id, idAlimento, idDia, qtdAlimento]);
     }
 
 

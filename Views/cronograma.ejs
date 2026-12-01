@@ -91,6 +91,8 @@
                             <option value="<%= resultadoAlimentoDia.dia %>"><%= resultadoAlimentoDia.dia %></option>
                         <% } %>
                         </select>
+                        <label for="qtdAlimento">Quantas gramas?</label>  
+                        <input type="number" name="qtdAlimento">
                             <button type="submit">Salvar Alimento</button>
                 </form>
                         </td>
@@ -105,9 +107,16 @@
                 <% for(let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
                     <tr>
                         <th><%= resultadoAlimentoDia.dia%></th>
+                        <th>Quantidade do alimento</th>
+                        <th>Metas Diarias</th>
                     </tr>
                     <tr>
                         <TD><%= resultadoAlimentoDia.nome_alimento %></TD>
+                        <td><%= resultadoAlimentoDia.qtd_alimento %></td>
+                        <td> Proteina <br> <%= necessidadeDiaria.gastoProteina.toFixed(2)%> <br>
+                             Gordura <br> <%= necessidadeDiaria.gastoLipidieos.toFixed(2)%> <br> 
+                             Carboidrato <br> <%= necessidadeDiaria.gastoCarboidrato.toFixed(2)%>
+                        </td>
                     </tr>
                 <% } %>
             </table>
