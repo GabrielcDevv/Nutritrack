@@ -127,20 +127,17 @@ app.get("/cronograma", async (req,res)=>{
     const alimentoMostrar = await db.query("SELECT nome_alimento FROM alimentos WHERE nome_alimento ILIKE $1", [`%${alimento}%`]);
     const resultadoAlimento = alimentoMostrar.rows;
 
-    const alimentoDia = await db.query("SELECT d.id_dia, d.dia, a.nome_alimento, uad.qtd_alimento FROM dia_semana d LEFT JOIN usuario_alimento_dia_horario uad  ON d.id_dia = uad.id_dia AND uad.id_usuario = $1 LEFT JOIN alimentos a  ON a.id_alimentos = uad.id_alimentos", [id]);
+    const alimentoDia = await db.query("SELECT d.id_dia, d.dia, a.nome_alimento, uad.qtd_alimento, uad.id_alimentos FROM dia_semana d LEFT JOIN usuario_alimento_dia_horario uad  ON d.id_dia = uad.id_dia AND uad.id_usuario = $1 LEFT JOIN alimentos a  ON a.id_alimentos = uad.id_alimentos ORDER BY d.id_dia", [id]);
     const resultadoAlimentoDia = alimentoDia.rows;
 
     const busca = await db.query("SELECT descricao, intensidade FROM exercicios WHERE descricao ILIKE $1",[`%${termo}%`]);
 
-    const alimentosNutrientes = await db.query("SELECT uad.qtd_alimento, an.nutriente_100g, an.id_nutriente, ds.dia FROM usuario_alimento_dia_horario uad JOIN alimento_nutriente an ON uad.id_alimentos = an.id_alimentos JOIN dia_semana ds ON uad.id_dia = ds.id_dia WHERE uad.id_usuario = $1 ORDER BY an.id_nutriente ASC",[id]);
+    const alimentosNutrientes = await db.query("SELECT uad.qtd_alimento, an.nutriente_100g, an.id_nutriente, ds.dia, uad.id_alimentos FROM usuario_alimento_dia_horario uad JOIN alimento_nutriente an ON uad.id_alimentos = an.id_alimentos JOIN dia_semana ds ON uad.id_dia = ds.id_dia WHERE uad.id_usuario = $1 ORDER BY an.id_nutriente ASC",[id]);
 
     const macro = macroNutrientes(alimentosNutrientes.rows);
 
     const necessidadeDiaria = gastoNutriente(gastoTotal);
 
-    console.log(macro.proteina);
-    console.log(macro.lipideos);
-    console.log(macro.carboidratos);
    
     res.render("cronograma.ejs", 
         {gastoTotal: gastoTotal,
@@ -148,7 +145,9 @@ app.get("/cronograma", async (req,res)=>{
          busca: busca.rows,
          resultadoAlimento: resultadoAlimento,
          resultadoAlimentoDia: resultadoAlimentoDia,
-         necessidadeDiaria:necessidadeDiaria
+         necessidadeDiaria:necessidadeDiaria,
+         macro:macro,
+         alimentoId: alimentosNutrientes.rows
         });
     } catch (err){
         console.log(err);

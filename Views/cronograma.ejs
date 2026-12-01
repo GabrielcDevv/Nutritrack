@@ -26,13 +26,13 @@
   <table border="1">
             <% for (let busca of locals.busca) { %>
                 <tr>
-                <th> nome exercicio </th>
-                <th> intensidade exercicio </th>
-                <th> tempo exercicio e salvar</th>
+                    <th> nome exercicio </th>
+                    <th> intensidade exercicio </th>
+                    <th> tempo exercicio e salvar</th>
                 </tr> 
                 <tr>
-                <td > <%= busca.descricao %> </td>
-                <td> <%= busca.intensidade %> </td>
+                    <td > <%= busca.descricao %> </td>
+                    <td> <%= busca.intensidade %> </td>
                 <td> 
                     <form action="/cronograma" method="post">
                         <input type="hidden" name="descricao" value="<%= busca.descricao %>">
@@ -51,12 +51,12 @@
      <table border="1">
             <% for (let exercicios of locals.usuarioExercicios) { %>
                 <tr>
-                <th> nome exercicio </th>
-                <th> intensidade exercicio </th>
+                    <th> nome exercicio </th>
+                    <th> intensidade exercicio </th>
                 </tr> 
                 <tr>
-                <td> <%= exercicios.descricao %> </td>
-                <td> <%= exercicios.intensidade %> </td>
+                    <td> <%= exercicios.descricao %> </td>
+                    <td> <%= exercicios.intensidade %> </td>
                 </tr>   
             <% } %>
             </table>
@@ -104,20 +104,47 @@
         <form action="/cronograma" method="GET">
            <div>
             <table>
-                <% for(let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
+                <% let diaAnterior = ""; %>
+                <% for (let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
+
+                <% if (resultadoAlimentoDia.dia !== diaAnterior) { %>
+                    <% diaAnterior = resultadoAlimentoDia.dia; %>
+                    <% const qtdLinhas = locals.resultadoAlimentoDia.filter(a => a.dia === resultadoAlimentoDia.dia).length; %>
+
                     <tr>
-                        <th><%= resultadoAlimentoDia.dia%></th>
+                        <th><%= resultadoAlimentoDia.dia %></th>
                         <th>Quantidade do alimento</th>
+                        <th>Macros Total dia</th>
                         <th>Metas Diarias</th>
                     </tr>
+
                     <tr>
-                        <TD><%= resultadoAlimentoDia.nome_alimento %></TD>
+                        <td><%= resultadoAlimentoDia.nome_alimento %></td>
                         <td><%= resultadoAlimentoDia.qtd_alimento %></td>
-                        <td> Proteina <br> <%= necessidadeDiaria.gastoProteina.toFixed(2)%> <br>
-                             Gordura <br> <%= necessidadeDiaria.gastoLipidieos.toFixed(2)%> <br> 
-                             Carboidrato <br> <%= necessidadeDiaria.gastoCarboidrato.toFixed(2)%>
+                        <td rowspan="<%= qtdLinhas %>">
+                            <% for (let i = 0; i < alimentoId.length; i++) { %>
+                                <% if (resultadoAlimentoDia.id_alimentos == alimentoId[i].id_alimentos && resultadoAlimentoDia.dia == alimentoId[i].dia) { %>
+                                    Proteina <br> <%= macro.proteina.toFixed(2) %> <br>
+                                    Gordura <br> <%= macro.lipideos.toFixed(2) %> <br>
+                                    Carboidrato <br> <%= macro.carboidratos.toFixed(2) %> <br>
+                                    <% break; %>
+                                <% } %>
+                            <% } %>
+                        </td>
+                        <td rowspan="<%= qtdLinhas %>">
+                            Proteina <br> <%= necessidadeDiaria.gastoProteina.toFixed(2) %> <br>
+                            Gordura <br> <%= necessidadeDiaria.gastoLipidieos.toFixed(2) %> <br>
+                            Carboidrato <br> <%= necessidadeDiaria.gastoCarboidrato.toFixed(2) %>
                         </td>
                     </tr>
+
+                <% } else { %>
+                    <tr>
+                        <td><%= resultadoAlimentoDia.nome_alimento %></td>
+                        <td><%= resultadoAlimentoDia.qtd_alimento %></td>
+                    </tr>
+                <% } %>
+
                 <% } %>
             </table>
 
