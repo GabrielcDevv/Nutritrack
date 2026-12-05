@@ -46,6 +46,30 @@ function calculoCalorico(genero, peso, altura, idade){
     }
 };
 
+function recomendacaoMinerais(genero, idade){
+    if (genero == "masculino"){
+        const recCalcio = 1000, recMagnesio = 410, recManganes = 2.3, recFosforo = 700, recFerro = 8,
+            recSodio = 1500, recPotassio = 3400, recCobre = 0.9, recZinco = 11;
+        return {recMagnesio, recManganes, recFosforo, recFerro, recSodio, recPotassio, recCobre, recZinco, recPotassio, recCalcio}
+    } 
+    if (genero == "masculino" && idade >= 70){
+        const recCalcio = 1200, recMagnesio = 410, recManganes = 2.3, recFosforo = 700, recFerro = 8,
+            recSodio = 1500, recPotassio = 3400, recCobre = 0.9, recZinco = 11;
+        return {recMagnesio, recManganes, recFosforo, recFerro, recSodio, recPotassio, recCobre, recZinco, recPotassio, recCalcio}
+    }
+    if (genero == "feminino"){
+        const recCalcio = 1000, recMagnesio = 315, recManganes = 1.8, recFosforo = 700, recFerro = 18,
+            recSodio = 1500, recPotassio = 2600, recCobre = 0.9, recZinco = 8;
+        return {recMagnesio, recManganes, recFosforo, recFerro, recSodio, recPotassio, recCobre, recZinco, recPotassio, recCalcio}
+    }
+    if (genero == "feminino" && idade > 50){
+        const recCalcio = 1000, recMagnesio = 315, recManganes = 1.8, recFosforo = 700, recFerro = 8,
+            recSodio = 1500, recPotassio = 2600, recCobre = 0.9, recZinco = 8;
+        return {recMagnesio, recManganes, recFosforo, recFerro, recSodio, recPotassio, recCobre, recZinco, recPotassio, recCalcio}
+    }
+
+};
+
 function gastoCaloricoMet(metTempo, peso){
     const result = [];
     for(let i = 0; i< metTempo.length; i++){
@@ -67,30 +91,84 @@ function gastoNutriente(gastoTotal){
     const gastoProteina = (gastoTotal * 0.3) / 4;
     const gastoLipidieos = (gastoTotal * 0.25) / 9;
     const gastoCarboidrato = (gastoTotal * 0.45) / 4;
+    const gastoFibraAlimentar = (gastoTotal / 1000) * 14;
 
-    return {gastoProteina, gastoLipidieos, gastoCarboidrato};
+    return {gastoProteina, gastoLipidieos, gastoCarboidrato, gastoFibraAlimentar};
 };
 
 function macroNutrientes(alimentosNutrientes){
-    let proteina = 0;
-    let lipideos = 0;
-    let carboidratos = 0;
+    let proteina = 0, lipideos = 0, carboidratos = 0, colesterol = 0,
+        fibraAlimentar = 0.
 
 
     for(let i=0; i< alimentosNutrientes.length; i++){
-        if(alimentosNutrientes[i].id_nutriente == 3){
-            proteina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
-        } 
-        else if(alimentosNutrientes[i].id_nutriente == 4){
-            lipideos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
-        }
-        else if(alimentosNutrientes[i].id_nutriente == 6){
-           carboidratos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+        switch (alimentosNutrientes[i].id_nutriente){
+            case 3: proteina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 4:  lipideos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 5: colesterol += (alimentosNutrientes[i].qtd_alimento /100) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 6: carboidratos += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 7: fibraAlimentar +=(alimentosNutrientes[i].qtd_alimento / 100) * alimentosNutrientes[i].nutriente_100g;
+                break;
         }
     };
-
-    return {proteina, lipideos, carboidratos};
+    return {proteina, lipideos, colesterol, carboidratos, fibraAlimentar};
 };
+
+function minerais(alimentosNutrientes) {
+    let calcio = 0, magnesio = 0, manganes = 0, fosforo = 0, ferro = 0,
+        sodio = 0, potassio = 0, cobre = 0, zinco = 0;
+        
+    for(let i=0; i< alimentosNutrientes.length; i++){
+        switch(alimentosNutrientes[i].id_nutriente){
+            case 9: magnesio += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 10: manganes += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 11: fosforo += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 12: ferro += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 13: sodio += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 14: potassio += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 15: cobre += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 17: zinco += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 25: calcio += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+        }
+    };
+    return {magnesio, manganes, fosforo, ferro, sodio, potassio, cobre, zinco, calcio};  
+};
+
+function vitaminas(alimentosNutrientes){
+    let retinol = 0, tiamina = 0, riboflavina = 0, piridoxina = 0, niacina = 0, vitaminaC = 0;
+
+    for(let i=0; i< alimentosNutrientes.length; i++){
+        switch(alimentosNutrientes[i].id_nutriente){
+            case 17: retinol += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break  ;
+            case 20: tiamina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 21: riboflavina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 22: piridoxina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 23: niacina += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+            case 24: vitaminaC += (alimentosNutrientes[i].qtd_alimento / 100 ) * alimentosNutrientes[i].nutriente_100g;
+                break;
+        }
+    };
+    return {retinol, tiamina, riboflavina, piridoxina, niacina, vitaminaC};
+};
+
 
 app.get("/", (req,res)=>{
     res.render("login.ejs");
@@ -136,7 +214,13 @@ app.get("/cronograma", async (req,res)=>{
 
     const macro = macroNutrientes(alimentosNutrientes.rows);
 
+    const mineral = minerais(alimentosNutrientes.rows);
+
     const necessidadeDiaria = gastoNutriente(gastoTotal);
+
+    const recMineral = recomendacaoMinerais(user.genero, user.idade);
+
+    const vita = vitaminas(alimentosNutrientes.rows);
 
    
     res.render("cronograma.ejs", 
@@ -147,6 +231,9 @@ app.get("/cronograma", async (req,res)=>{
          resultadoAlimentoDia: resultadoAlimentoDia,
          necessidadeDiaria:necessidadeDiaria,
          macro:macro,
+         mineral: mineral,
+         vita: vita,
+         recMineral: recMineral,
          alimentoId: alimentosNutrientes.rows
         });
     } catch (err){

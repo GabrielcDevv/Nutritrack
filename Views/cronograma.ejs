@@ -104,7 +104,7 @@
 
         <form action="/cronograma" method="GET">
            <div>
-            <table>
+            <table border="1">
                 <% let diaAnterior = ""; %>
                 <% for (let resultadoAlimentoDia of locals.resultadoAlimentoDia) { %>
 
@@ -113,36 +113,99 @@
                     <% const qtdLinhas = locals.resultadoAlimentoDia.filter(a => a.dia === resultadoAlimentoDia.dia).length; %>
 
                     <tr>
+
                         <th><%= resultadoAlimentoDia.dia %></th>
                         <th>Quantidade do alimento</th>
                         <th>Macros Total dia</th>
-                        <th>Metas Diarias</th>
+                        <th>Recomendações Macronutrientes</th>
+                        <th>Minerais dia </th>
+                        <th>Recomendações Minerais</th>
+                        <th>Vitaminas dia</th>
+
                     </tr>
 
                     <tr>
                         <td><%= resultadoAlimentoDia.nome_alimento %></td>
                         <td><%= resultadoAlimentoDia.qtd_alimento %></td>
+
                         <td rowspan="<%= qtdLinhas %>">
                             <% for (let i = 0; i < alimentoId.length; i++) { %>
                                 <% if (resultadoAlimentoDia.id_alimentos == alimentoId[i].id_alimentos && resultadoAlimentoDia.dia == alimentoId[i].dia) { %>
-                                    Proteina <br> <%= macro.proteina.toFixed(2) %> <br>
-                                    Gordura <br> <%= macro.lipideos.toFixed(2) %> <br>
-                                    Carboidrato <br> <%= macro.carboidratos.toFixed(2) %> <br>
-                                    <% break; %>
+                                   
+                                    Proteina <br> <%= macro.proteina.toFixed(2) %> g <br>
+                                    Gordura <br> <%= macro.lipideos.toFixed(2) %> g <br>
+                                    Carboidrato <br> <%= macro.carboidratos.toFixed(2) %> g <br>
+                                    Colesterol <br> <%= macro.colesterol.toFixed(2) %> mg <br>
+                                    Fibra Alimentar <br> <%= macro.fibraAlimentar.toFixed(2) %> g <br>
+                                        <% break; %>
+
                                 <% } %>
                             <% } %>
                         </td>
+
                         <td rowspan="<%= qtdLinhas %>">
-                            Proteina <br> <%= necessidadeDiaria.gastoProteina.toFixed(2) %> <br>
-                            Gordura <br> <%= necessidadeDiaria.gastoLipidieos.toFixed(2) %> <br>
-                            Carboidrato <br> <%= necessidadeDiaria.gastoCarboidrato.toFixed(2) %>
+
+                            Proteina <br> <%= necessidadeDiaria.gastoProteina.toFixed(2) %> g <br>
+                            Gordura <br> <%= necessidadeDiaria.gastoLipidieos.toFixed(2) %> g <br>
+                            Carboidrato <br> <%= necessidadeDiaria.gastoCarboidrato.toFixed(2) %> g <br>
+                            Colesterol <br> 300 mg <br>
+                            Fibra Alimentar <br> <%= necessidadeDiaria.gastoFibraAlimentar.toFixed(2) %> g
+
+                        </td>
+                                       
+                        <td rowspan="<%= qtdLinhas%>">
+                            
+                                <% for (let i = 0; i < alimentoId.length; i++) {%>
+                                    <% if (resultadoAlimentoDia.id_alimentos == alimentoId[i].id_alimentos && resultadoAlimentoDia.dia == alimentoId[i].dia) { %>
+                                        Manganes <br> <%= mineral.manganes.toFixed(2)%> mg <br>
+                                        Fosforo <br> <%= mineral.fosforo.toFixed(2)%> mg <br>
+                                        Ferro <br> <%= mineral.ferro.toFixed(2)%> mg <br>
+                                        Sodio <br> <%= mineral.sodio.toFixed(2)%> mg <br>
+                                        Potassio <br> <%= mineral.potassio.toFixed(2)%> mg <br>
+                                        Cobre <br> <%= mineral.cobre.toFixed(2)%> mg <br>
+                                        Zinco <br> <%= mineral.zinco.toFixed(2)%> mg <br>
+                                        Calcio <br> <%= mineral.calcio.toFixed(2)%> mg <br>
+                                            <% break; %>
+
+                                    <% } %>
+                                <% } %>
+                        </td>
+
+                        <td rowspan="<%= qtdLinhas %>">
+
+                            Magnesio <br> <%= recMineral.recMagnesio.toFixed(2)%> mg <br>
+                            Manganes <br> <%= recMineral.recManganes.toFixed(2)%> mg <br>
+                            Fosforo <br> <%= recMineral.recFosforo.toFixed(2)%> mg <br>
+                            Ferro <br> <%= recMineral.recFerro.toFixed(2)%> mg <br>
+                            Sodio <br> <%= recMineral.recSodio.toFixed(2)%> mg <br>
+                            Potassio <br> <%= recMineral.recPotassio.toFixed(2)%> mg <br>
+                            Cobre <br> <%= recMineral.recCobre.toFixed(2)%> mg <br>
+                            Zinco <br> <%= recMineral.recZinco.toFixed(2)%> mg <br>
+                            Calcio <br> <%= recMineral.recCalcio.toFixed(2)%> mg <br>
+
+                        </td>
+
+                         <td rowspan="<%= qtdLinhas%>">
+                                <% for (let i = 0; i < alimentoId.length; i++) {%>
+                                    <% if (resultadoAlimentoDia.id_alimentos == alimentoId[i].id_alimentos && resultadoAlimentoDia.dia == alimentoId[i].dia) { %>                        
+                                        Retinol <br> <%= vita.retinol.toFixed(2)%> mcg <br>
+                                        Tiamina <br> <%= vita.tiamina.toFixed(2)%> mg <br>
+                                        Riboflavina <br> <%= vita.riboflavina.toFixed(2)%> mg <br>
+                                        Niacina <br> <%= vita.niacina.toFixed(2)%> mg <br>
+                                        Vitamina C <br> <%= vita.vitaminaC.toFixed(2)%> mg <br>   
+                                            <% break; %>  
+
+                                    <% } %>
+                                <% } %>
                         </td>
                     </tr>
 
                 <% } else { %>
                     <tr>
+
                         <td><%= resultadoAlimentoDia.nome_alimento %></td>
                         <td><%= resultadoAlimentoDia.qtd_alimento %></td>
+
                     </tr>
                 <% } %>
 
