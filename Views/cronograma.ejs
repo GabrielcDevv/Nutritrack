@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cronograma</title>
+     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
@@ -24,12 +25,12 @@
         </form> 
     
   <table border="1">
-            <% for (let busca of locals.busca) { %>
-                <tr>
-                    <th> nome exercicio </th>
-                    <th> intensidade exercicio </th>
-                    <th> tempo exercicio e salvar</th>
+            <tr>
+                <th> nome exercicio </th>
+                <th> intensidade exercicio </th>
+                <th> tempo exercicio e salvar</th>
                 </tr> 
+            <% for (let busca of locals.busca) { %>
                 <tr>
                     <td > <%= busca.descricao %> </td>
                     <td> <%= busca.intensidade %> </td>
@@ -49,11 +50,11 @@
             </table>
 
      <table border="1">
-            <% for (let exercicios of locals.usuarioExercicios) { %>
                 <tr>
                     <th> nome exercicio </th>
                     <th> intensidade exercicio </th>
                 </tr> 
+            <% for (let exercicios of locals.usuarioExercicios) { %>
                 <tr>
                     <td> <%= exercicios.descricao %> </td>
                     <td> <%= exercicios.intensidade %> </td>
@@ -76,11 +77,11 @@
 
 
            <table border="1">
-                <% for (let resultadoAlimento of locals.resultadoAlimento) { %>
                     <tr>
                         <th>nome alimento</th>
                         <th>escolher dia e salvar</th>
                     </tr>
+                <% for (let resultadoAlimento of locals.resultadoAlimento) { %>
                      <tr>
                         <td><%= resultadoAlimento.nome_alimento %></td>
                         <td>

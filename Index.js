@@ -22,7 +22,7 @@ const saltRound = 10;
 db.connect();
 
 app.use(bodyParser.urlencoded({extended: true}));
-app.use(express.static("Public"));
+app.use(express.static("public"));
 
 app.use(session({
     secret: "Tantofazisso",
