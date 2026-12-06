@@ -70,6 +70,26 @@ function recomendacaoMinerais(genero, idade){
 
 };
 
+function recomendacaoVitaminas(genero, idade){
+    if(genero == "masculino" && idade < 51){
+        const recRetinol = 900, recTiamina = 1.2, recRiboflavina = 1.3, recPiridoxina = 1.3,
+            recNiacina = 16, recVitaminaC = 90;
+        return{recRetinol, recTiamina, recRiboflavina, recPiridoxina, recNiacina, recVitaminaC};
+    } else if (genero == "masculino" && idade > 50){
+        const recRetinol = 900, recTiamina = 1.2, recRiboflavina = 1.3, recPiridoxina = 1.7,
+            recNiacina = 16, recVitaminaC = 90;
+        return{recRetinol, recTiamina, recRiboflavina, recPiridoxina, recNiacina, recVitaminaC};
+    } else if (genero == "feminino" && idade < 51){
+        const recRetinol = 700, recTiamina = 1.1, recRiboflavina = 1.1, recPiridoxina = 1.3,
+            recNiacina = 14, recVitaminaC = 75;
+        return{recRetinol, recTiamina, recRiboflavina, recPiridoxina, recNiacina, recVitaminaC};
+    } else if (genero == "feminino" && idade > 50){
+        const recRetinol = 700, recTiamina = 1.1, recRiboflavina = 1.1, recPiridoxina = 1.5,
+            recNiacina = 14, recVitaminaC = 75;
+        return{recRetinol, recTiamina, recRiboflavina, recPiridoxina, recNiacina, recVitaminaC};
+    }
+}
+
 function gastoCaloricoMet(metTempo, peso){
     const result = [];
     for(let i = 0; i< metTempo.length; i++){
@@ -222,6 +242,8 @@ app.get("/cronograma", async (req,res)=>{
 
     const vita = vitaminas(alimentosNutrientes.rows);
 
+    const recVitaminas = recomendacaoVitaminas(user.genero, user.idade);
+
    
     res.render("cronograma.ejs", 
         {gastoTotal: gastoTotal,
@@ -234,6 +256,7 @@ app.get("/cronograma", async (req,res)=>{
          mineral: mineral,
          vita: vita,
          recMineral: recMineral,
+         recVitaminas: recVitaminas,
          alimentoId: alimentosNutrientes.rows
         });
     } catch (err){
