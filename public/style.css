@@ -273,7 +273,18 @@ td form select {
   html {
     scroll-behavior: auto;
   }
-
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 32px 20px 48px;
+  border-top: 5px solid var(--verde);
+  background:
+    url("/logo.png") top 18px right 20px / 120px auto no-repeat,
+    linear-gradient(180deg, #edf5fc 0, var(--fundo) 260px);
+  color: var(--texto);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.6;
+}
   *,
   *::before,
   *::after {
